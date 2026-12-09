@@ -40,6 +40,20 @@
         "width": 1418,
         "height": 802
       },
+      "snowToggle": {
+        "intensity": "medium",
+        "label": "Snow: Medium",
+        "ariaLabel": "Snow intensity: Medium (press S to change)",
+        "keyshortcuts": "S",
+        "inTopbar": true
+      },
+      "atmosphereStatus": {
+        "role": "status",
+        "live": "polite",
+        "atomic": "true",
+        "hiddenClass": true,
+        "text": "Lighting mode: Day. Snow intensity: Medium."
+      },
       "ground": true,
       "decorLayer": true,
       "decorMount": true,
@@ -57,7 +71,7 @@
       },
       "sparkles": {
         "layer": true,
-        "particles": 30
+        "particles": 31
       },
       "keyboard": {
         "afterEnter": {
@@ -105,6 +119,208 @@
         "moonOpacity": "1"
       }
     ],
+    "keyboardShortcuts": {
+      "lighting": {
+        "steps": [
+          {
+            "mode": "day",
+            "pressed": [
+              "day"
+            ],
+            "status": "Lighting mode: Day. Snow intensity: Medium."
+          },
+          {
+            "mode": "twilight",
+            "pressed": [
+              "twilight"
+            ],
+            "status": "Lighting mode: Twilight. Snow intensity: Medium."
+          },
+          {
+            "mode": "night",
+            "pressed": [
+              "night"
+            ],
+            "status": "Lighting mode: Night. Snow intensity: Medium."
+          },
+          {
+            "mode": "day",
+            "pressed": [
+              "day"
+            ],
+            "status": "Lighting mode: Day. Snow intensity: Medium."
+          }
+        ],
+        "events": [
+          "twilight",
+          "night",
+          "day"
+        ],
+        "pressed": [
+          {
+            "defaultPrevented": true,
+            "notCanceled": false
+          },
+          {
+            "defaultPrevented": true,
+            "notCanceled": false
+          },
+          {
+            "defaultPrevented": true,
+            "notCanceled": false
+          }
+        ]
+      },
+      "guards": {
+        "start": "day",
+        "results": {
+          "ctrl": {
+            "mode": "day",
+            "prevented": false
+          },
+          "meta": {
+            "mode": "day",
+            "prevented": false
+          },
+          "alt": {
+            "mode": "day",
+            "prevented": false
+          },
+          "repeat": {
+            "mode": "day",
+            "prevented": false
+          },
+          "input": {
+            "mode": "day",
+            "prevented": false
+          },
+          "textarea": {
+            "mode": "day",
+            "prevented": false
+          },
+          "select": {
+            "mode": "day",
+            "prevented": false
+          },
+          "contenteditable": {
+            "mode": "day",
+            "prevented": false
+          },
+          "end": "day"
+        }
+      },
+      "snow": {
+        "steps": [
+          {
+            "intensity": "medium",
+            "label": "Snow: Medium",
+            "ariaLabel": "Snow intensity: Medium (press S to change)",
+            "canvasIntensity": "medium",
+            "flakes": 162,
+            "status": "Lighting mode: Day. Snow intensity: Medium."
+          },
+          {
+            "intensity": "heavy",
+            "label": "Snow: Heavy",
+            "ariaLabel": "Snow intensity: Heavy (press S to change)",
+            "canvasIntensity": "heavy",
+            "flakes": 275,
+            "status": "Lighting mode: Day. Snow intensity: Heavy."
+          },
+          {
+            "intensity": "light",
+            "label": "Snow: Light",
+            "ariaLabel": "Snow intensity: Light (press S to change)",
+            "canvasIntensity": "light",
+            "flakes": 89,
+            "status": "Lighting mode: Day. Snow intensity: Light."
+          },
+          {
+            "intensity": "medium",
+            "label": "Snow: Medium",
+            "ariaLabel": "Snow intensity: Medium (press S to change)",
+            "canvasIntensity": "medium",
+            "flakes": 162,
+            "status": "Lighting mode: Day. Snow intensity: Medium."
+          }
+        ],
+        "pressed": [
+          {
+            "prevented": true
+          },
+          {
+            "prevented": true
+          },
+          {
+            "prevented": true
+          }
+        ],
+        "guardedStart": {
+          "intensity": "medium",
+          "label": "Snow: Medium",
+          "ariaLabel": "Snow intensity: Medium (press S to change)",
+          "canvasIntensity": "medium",
+          "flakes": 162,
+          "status": "Lighting mode: Day. Snow intensity: Medium."
+        },
+        "guard": {
+          "prevented": false
+        },
+        "afterGuard": {
+          "intensity": "medium",
+          "label": "Snow: Medium",
+          "ariaLabel": "Snow intensity: Medium (press S to change)",
+          "canvasIntensity": "medium",
+          "flakes": 162,
+          "status": "Lighting mode: Day. Snow intensity: Medium."
+        },
+        "inputGuard": {
+          "prevented": false
+        },
+        "afterInputGuard": {
+          "intensity": "medium",
+          "label": "Snow: Medium",
+          "ariaLabel": "Snow intensity: Medium (press S to change)",
+          "canvasIntensity": "medium",
+          "flakes": 162,
+          "status": "Lighting mode: Day. Snow intensity: Medium."
+        }
+      },
+      "snowClicks": [
+        {
+          "intensity": "medium",
+          "label": "Snow: Medium"
+        },
+        {
+          "intensity": "heavy",
+          "label": "Snow: Heavy"
+        },
+        {
+          "intensity": "light",
+          "label": "Snow: Light"
+        },
+        {
+          "intensity": "medium",
+          "label": "Snow: Medium"
+        }
+      ]
+    },
+    "snowDensity": {
+      "mediumFlakes": 162,
+      "heavyFlakes": 275,
+      "lightFlakes": 89
+    },
+    "reducedMotion": {
+      "snow": {
+        "matches": true,
+        "intensity": "medium",
+        "flakes": 65
+      },
+      "heavy": {
+        "intensity": "heavy",
+        "flakes": 110
+      }
+    },
     "decorator": {
       "treeSelected": {
         "pressed": "true"
@@ -144,7 +360,17 @@
         "width": 390,
         "height": 844
       },
-      "toolbarRight": 382
+      "toolbarRight": 382,
+      "topbarOverflow": 0,
+      "snowToggle": {
+        "left": 23,
+        "right": 367,
+        "top": 115,
+        "bottom": 149,
+        "width": 344,
+        "height": 34,
+        "label": "Snow: Medium"
+      }
     }
   },
   "screenshots": {

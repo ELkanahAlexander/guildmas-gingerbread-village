@@ -11,9 +11,17 @@
 
   var TAU = Math.PI * 2;
   var MODES = ['day', 'twilight', 'night'];
+  var SNOW_ORDER = ['light', 'medium', 'heavy'];
+  var SNOW_INTENSITIES = {
+    light: { label: 'Light', factor: 0.55 },
+    medium: { label: 'Medium', factor: 1 },
+    heavy: { label: 'Heavy', factor: 1.7 }
+  };
+  var DEFAULT_SNOW = 'medium';
   var SPARKLE_COLORS = ['#fff3cf', '#ffe6a3', '#ffd166', '#ffc247', '#ffb347', '#ff9f43', '#ffe9b0'];
 
   var started = false;
+  var timeButtons = [];
 
   var snow = {
     canvas: null,
@@ -28,7 +36,10 @@
     gust: 0,
     gustTarget: 0,
     gustTimer: 2.4,
-    reduced: false
+    reduced: false,
+    intensity: DEFAULT_SNOW,
+    intensityFactor: 1,
+    button: null
   };
 
   var sparkle = {
@@ -94,6 +105,8 @@
     initSnowfall();
     initHouses();
     initTimeSwitcher();
+    initSnowControl();
+    initKeyboardShortcuts();
   }
 
   // ----------------------------------------------------------------- snowfall
@@ -190,6 +203,7 @@
     var area = Math.max(0, snow.w * snow.h);
     var count = Math.round(area / 7000);
     count = clamp(count || 120, 120, 220);
+    count = Math.max(1, Math.round(count * (snow.intensityFactor || 1)));
     if (snow.reduced) count = Math.max(48, Math.round(count * 0.4));
     return count;
   }
@@ -199,6 +213,10 @@
     var flakes = snow.flakes;
     while (flakes.length < target) flakes.push(createFlake());
     if (flakes.length > target) flakes.length = target;
+    if (snow.canvas) {
+      if (snow.canvas.dataset) snow.canvas.dataset.flakes = String(flakes.length);
+      else snow.canvas.setAttribute('data-flakes', String(flakes.length));
+    }
   }
 
   function createFlake() {
@@ -650,6 +668,8 @@
     }
     if (!buttons.length) return;
 
+    timeButtons = buttons;
+
     var body = document.body;
     var mode = body && body.dataset ? body.dataset.mode : '';
     if (MODES.indexOf(mode) === -1) {
@@ -691,6 +711,7 @@
     body.dataset.mode = mode;
     applyPressed(buttons, mode);
     dispatchMode(mode);
+    announceAtmosphere();
   }
 
   function bindTimeButton(button, buttons) {
@@ -720,6 +741,120 @@
         next.focus();
       }
       activateMode(readMode(next), buttons);
+    });
+  }
+
+  // ------------------------------------------------- snow + keyboard shortcuts
+
+  function labelFor(value) {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  function readIntensity(element) {
+    var value = element && element.dataset ? element.dataset.intensity : '';
+    return SNOW_INTENSITIES[value] ? value : DEFAULT_SNOW;
+  }
+
+  function nextIntensity(current) {
+    var index = SNOW_ORDER.indexOf(current);
+    if (index === -1) index = SNOW_ORDER.indexOf(DEFAULT_SNOW);
+    return SNOW_ORDER[(index + 1) % SNOW_ORDER.length];
+  }
+
+  function announceAtmosphere() {
+    var status = document.getElementById('atmosphere-status');
+    if (!status) return;
+
+    var mode = document.body && document.body.dataset ? document.body.dataset.mode : 'day';
+    if (MODES.indexOf(mode) === -1) mode = 'day';
+
+    var intensity = snow.intensity;
+    if (!SNOW_INTENSITIES[intensity]) intensity = DEFAULT_SNOW;
+
+    var text =
+      'Lighting mode: ' + labelFor(mode) + '. Snow intensity: ' + labelFor(intensity) + '.';
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function setSnowIntensity(level, initial) {
+    var value = SNOW_INTENSITIES[level] ? level : DEFAULT_SNOW;
+    snow.intensity = value;
+    snow.intensityFactor = SNOW_INTENSITIES[value].factor;
+
+    var button = snow.button || document.getElementById('snow-toggle');
+    if (button) {
+      if (button.dataset) button.dataset.intensity = value;
+      else button.setAttribute('data-intensity', value);
+
+      var label = button.querySelector('.snow-toggle-label');
+      var text = 'Snow: ' + SNOW_INTENSITIES[value].label;
+      if (label && label.textContent !== text) label.textContent = text;
+
+      var name = 'Snow intensity: ' + SNOW_INTENSITIES[value].label + ' (press S to change)';
+      if (button.getAttribute('aria-label') !== name) button.setAttribute('aria-label', name);
+    }
+
+    if (snow.ctx) syncFlakes();
+    if (snow.canvas) {
+      if (snow.canvas.dataset) snow.canvas.dataset.intensity = value;
+      else snow.canvas.setAttribute('data-intensity', value);
+    }
+    if (!document.hidden) startSnowfall();
+
+    if (!initial) announceAtmosphere();
+  }
+
+  function initSnowControl() {
+    var button = document.getElementById('snow-toggle');
+    snow.button = button || null;
+
+    if (button) {
+      button.addEventListener('click', function () {
+        setSnowIntensity(nextIntensity(snow.intensity), false);
+      });
+    }
+
+    setSnowIntensity(button ? readIntensity(button) : DEFAULT_SNOW, true);
+    announceAtmosphere();
+  }
+
+  function isTypingTarget(target) {
+    if (!target) return false;
+    var element = target.nodeType === 1 ? target : target.parentElement;
+    if (!element || typeof element.closest !== 'function') return false;
+    return Boolean(
+      element.closest(
+        'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+      )
+    );
+  }
+
+  function isPlainShortcut(event, key) {
+    if (!event) return false;
+    if (event.repeat) return false;
+    if (event.ctrlKey || event.altKey || event.metaKey) return false;
+    if (event.isComposing) return false;
+    if (!event.key || event.key.toLowerCase() !== key) return false;
+    if (event.defaultPrevented) return false;
+    return !isTypingTarget(event.target);
+  }
+
+  function initKeyboardShortcuts() {
+    document.addEventListener('keydown', function (event) {
+      if (isPlainShortcut(event, 'n')) {
+        var body = document.body;
+        var mode = body && body.dataset ? body.dataset.mode : 'day';
+        var index = MODES.indexOf(mode);
+        if (index === -1) index = 0;
+        activateMode(MODES[(index + 1) % MODES.length], timeButtons);
+        event.preventDefault();
+        return;
+      }
+
+      if (isPlainShortcut(event, 's')) {
+        setSnowIntensity(nextIntensity(snow.intensity), false);
+        event.preventDefault();
+      }
     });
   }
 

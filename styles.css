@@ -43,6 +43,19 @@ p {
   overflow: hidden;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- Mode palettes ---------- */
 
 body[data-mode="day"] {
@@ -958,6 +971,13 @@ body[data-mode="night"] .house.lit .window {
   transition: color 800ms ease;
 }
 
+.topbar-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .time-controls {
   flex: 0 0 auto;
   display: flex;
@@ -1005,6 +1025,40 @@ body[data-mode="night"] .house.lit .window {
 }
 
 .time-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  background-color: var(--chip-bg);
+  color: var(--ui-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 300ms ease, color 300ms ease, border-color 800ms ease,
+    box-shadow 300ms ease;
+}
+
+.snow-toggle:hover {
+  background-color: var(--chip-hover);
+}
+
+.snow-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.9;
+}
+
+.snow-toggle:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1287,6 +1341,10 @@ body[data-mode="night"] .house.lit .window {
   .time-btn {
     padding: 8px 11px;
   }
+
+  .snow-toggle {
+    padding: 8px 11px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1309,6 +1367,13 @@ body[data-mode="night"] .house.lit .window {
     white-space: normal;
   }
 
+  .topbar-controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
   .time-controls {
     width: 100%;
   }
@@ -1316,6 +1381,12 @@ body[data-mode="night"] .house.lit .window {
   .time-btn {
     flex: 1 1 0;
     padding: 8px 6px;
+    font-size: 12.5px;
+  }
+
+  .snow-toggle {
+    width: 100%;
+    padding: 8px 10px;
     font-size: 12.5px;
   }
 
@@ -1432,6 +1503,16 @@ body[data-mode="night"] .house.lit .window {
   }
 
   .time-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .snow-toggle {
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .snow-icon {
     width: 14px;
     height: 14px;
   }

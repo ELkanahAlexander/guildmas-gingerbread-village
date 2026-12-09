@@ -321,6 +321,24 @@ async function main() {
       snowCanvasSize: q('#snow-canvas')
         ? { width: q('#snow-canvas').width, height: q('#snow-canvas').height }
         : null,
+      snowToggle: q('#snow-toggle')
+        ? {
+            intensity: q('#snow-toggle').dataset.intensity ?? null,
+            label: q('#snow-toggle .snow-toggle-label')?.textContent?.trim() ?? null,
+            ariaLabel: q('#snow-toggle').getAttribute('aria-label'),
+            keyshortcuts: q('#snow-toggle').getAttribute('aria-keyshortcuts'),
+            inTopbar: Boolean(q('#topbar #snow-toggle')),
+          }
+        : null,
+      atmosphereStatus: q('#atmosphere-status')
+        ? {
+            role: q('#atmosphere-status').getAttribute('role'),
+            live: q('#atmosphere-status').getAttribute('aria-live'),
+            atomic: q('#atmosphere-status').getAttribute('aria-atomic'),
+            hiddenClass: q('#atmosphere-status').classList.contains('visually-hidden'),
+            text: q('#atmosphere-status').textContent.trim(),
+          }
+        : null,
       ground: Boolean(q('#ground')),
       decorLayer: Boolean(q('#decor-layer')),
       decorMount: Boolean(q('#decorator-mount')),
@@ -362,6 +380,43 @@ async function main() {
   expect(hooks.decorLayer, 'Decor layer is missing');
   expect(hooks.stylesheetCount >= 1, 'No stylesheet loaded');
   expect(hooks.overflowX <= 1, 'Page overflows horizontally at 1440×900', `${hooks.overflowX}px`);
+  expect(Boolean(hooks.snowToggle), 'Snow intensity control #snow-toggle is missing');
+  expect(hooks.snowToggle?.inTopbar === true, 'Snow control must sit in the top bar');
+  expect(
+    hooks.snowToggle?.intensity === 'medium',
+    'Snow intensity should default to medium',
+    hooks.snowToggle?.intensity ?? 'missing',
+  );
+  expect(
+    hooks.snowToggle?.label === 'Snow: Medium',
+    'Snow control should show "Snow: Medium"',
+    hooks.snowToggle?.label ?? 'missing',
+  );
+  expect(
+    /Snow intensity: Medium/.test(hooks.snowToggle?.ariaLabel ?? ''),
+    'Snow control accessible name should include the intensity',
+    hooks.snowToggle?.ariaLabel ?? 'missing',
+  );
+  expect(
+    hooks.snowToggle?.keyshortcuts === 'S',
+    'Snow control should advertise aria-keyshortcuts="S"',
+    hooks.snowToggle?.keyshortcuts ?? 'missing',
+  );
+  expect(
+    hooks.atmosphereStatus?.role === 'status' && hooks.atmosphereStatus?.live === 'polite',
+    'Atmosphere live region must be role="status" with aria-live="polite"',
+    JSON.stringify(hooks.atmosphereStatus),
+  );
+  expect(
+    hooks.atmosphereStatus?.hiddenClass === true,
+    'Atmosphere live region must be visually hidden',
+    JSON.stringify(hooks.atmosphereStatus),
+  );
+  expect(
+    /Lighting mode: Day\. Snow intensity: Medium\./.test(hooks.atmosphereStatus?.text ?? ''),
+    'Initial atmosphere status should describe lighting and snow',
+    hooks.atmosphereStatus?.text ?? 'missing',
+  );
 
   // --- House toggle + sparkle burst ---
   const houseAfterOn = await evaluate(`(() => {
@@ -438,6 +493,223 @@ async function main() {
   if (visualSignatures.size < 2) {
     advisories.push('Time modes changed the data attribute but computed scene/sky backgrounds looked identical.');
   }
+
+  // --- Lighting shortcut (N) ---
+  await click('.time-btn[data-mode="day"]');
+  await sleep(900);
+  const nCycle = await evaluate(`(() => {
+    const snapshot = () => ({
+      mode: document.body.dataset.mode ?? null,
+      pressed: [...document.querySelectorAll('.time-btn')]
+        .filter((button) => button.getAttribute('aria-pressed') === 'true')
+        .map((button) => button.dataset.mode),
+      status: document.querySelector('#atmosphere-status')?.textContent?.trim() ?? null,
+    });
+    const events = [];
+    const listener = (event) => events.push(event.detail?.mode ?? null);
+    window.addEventListener('gingerbread:mode', listener);
+    const press = () => {
+      const event = new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true });
+      const notCanceled = document.body.dispatchEvent(event);
+      return { defaultPrevented: event.defaultPrevented, notCanceled };
+    };
+    const steps = [snapshot()];
+    const pressed = [];
+    for (let index = 0; index < 3; index += 1) {
+      pressed.push(press());
+      steps.push(snapshot());
+    }
+    window.removeEventListener('gingerbread:mode', listener);
+    return { steps, events, pressed };
+  })()`);
+  const nModes = nCycle.steps.map((step) => step.mode);
+  expect(
+    JSON.stringify(nModes) === JSON.stringify(['day', 'twilight', 'night', 'day']),
+    'N should cycle Day -> Twilight -> Night -> Day',
+    JSON.stringify(nModes),
+  );
+  expect(
+    JSON.stringify(nCycle.events) === JSON.stringify(['twilight', 'night', 'day']),
+    'N should dispatch gingerbread:mode for each new mode',
+    JSON.stringify(nCycle.events),
+  );
+  expect(
+    nCycle.steps.every((step) => step.pressed.length === 1 && step.pressed[0] === step.mode),
+    'N must keep exactly one time button aria-pressed in sync',
+    JSON.stringify(nCycle.steps.map((step) => step.pressed)),
+  );
+  expect(
+    nCycle.pressed.every((press) => press.defaultPrevented && !press.notCanceled),
+    'N should prevent the default action when it handles the key',
+    JSON.stringify(nCycle.pressed),
+  );
+  expect(
+    /Lighting mode: Twilight\. Snow intensity: Medium\./.test(nCycle.steps[1].status ?? ''),
+    'Live status should announce the new lighting mode',
+    nCycle.steps[1].status ?? 'missing',
+  );
+  expect(
+    /Lighting mode: Day\. Snow intensity: Medium\./.test(nCycle.steps[3].status ?? ''),
+    'Live status should return to Day after a full N cycle',
+    nCycle.steps[3].status ?? 'missing',
+  );
+
+  // --- N guards: modifiers, key repeat and text-entry targets ---
+  const nGuards = await evaluate(`(() => {
+    const start = document.body.dataset.mode ?? null;
+    const press = (options = {}, target = document.body) => {
+      const event = new KeyboardEvent('keydown', Object.assign({ key: 'n', bubbles: true, cancelable: true }, options));
+      target.dispatchEvent(event);
+      return { mode: document.body.dataset.mode ?? null, prevented: event.defaultPrevented };
+    };
+    const results = {
+      ctrl: press({ ctrlKey: true }),
+      meta: press({ metaKey: true }),
+      alt: press({ altKey: true }),
+      repeat: press({ repeat: true }),
+    };
+    for (const tag of ['input', 'textarea', 'select']) {
+      const element = document.createElement(tag);
+      if (tag === 'select') element.appendChild(document.createElement('option'));
+      document.body.appendChild(element);
+      element.focus();
+      results[tag] = press({}, element);
+      element.remove();
+    }
+    const editable = document.createElement('div');
+    editable.setAttribute('contenteditable', 'true');
+    editable.tabIndex = 0;
+    document.body.appendChild(editable);
+    editable.focus();
+    results.contenteditable = press({}, editable);
+    editable.remove();
+    results.end = document.body.dataset.mode ?? null;
+    return { start, results };
+  })()`);
+  const guardLabels = ['ctrl', 'meta', 'alt', 'repeat', 'input', 'textarea', 'select', 'contenteditable'];
+  expect(
+    nGuards.start === 'day' && nGuards.results.end === 'day',
+    'N guard tests should start and end in Day',
+    `${nGuards.start} -> ${nGuards.results.end}`,
+  );
+  for (const guard of guardLabels) {
+    expect(
+      nGuards.results[guard]?.mode === 'day' && nGuards.results[guard]?.prevented === false,
+      `N must be ignored for ${guard}`,
+      JSON.stringify(nGuards.results[guard]),
+    );
+  }
+
+  // --- Snow intensity shortcut (S), label, live status and canvas density ---
+  const sCycle = await evaluate(`(() => {
+    const button = document.querySelector('#snow-toggle');
+    const canvas = document.querySelector('#snow-canvas');
+    const snapshot = () => ({
+      intensity: button?.dataset.intensity ?? null,
+      label: document.querySelector('#snow-toggle-label')?.textContent?.trim() ?? null,
+      ariaLabel: button?.getAttribute('aria-label') ?? null,
+      canvasIntensity: canvas?.dataset.intensity ?? null,
+      flakes: Number(canvas?.dataset.flakes ?? NaN),
+      status: document.querySelector('#atmosphere-status')?.textContent?.trim() ?? null,
+    });
+    const press = (options = {}, target = document.body) => {
+      const event = new KeyboardEvent('keydown', Object.assign({ key: 's', bubbles: true, cancelable: true }, options));
+      target.dispatchEvent(event);
+      return { prevented: event.defaultPrevented };
+    };
+    const steps = [snapshot()];
+    const pressed = [];
+    for (let index = 0; index < 3; index += 1) {
+      pressed.push(press());
+      steps.push(snapshot());
+    }
+    const guardedStart = snapshot();
+    const guard = press({ ctrlKey: true });
+    const afterGuard = snapshot();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+    const inputGuard = press({}, input);
+    input.remove();
+    const afterInputGuard = snapshot();
+    return { steps, pressed, guardedStart, guard, afterGuard, inputGuard, afterInputGuard };
+  })()`);
+  const sIntensities = sCycle.steps.map((step) => step.intensity);
+  expect(
+    JSON.stringify(sIntensities) === JSON.stringify(['medium', 'heavy', 'light', 'medium']),
+    'S should cycle Medium -> Heavy -> Light -> Medium',
+    JSON.stringify(sIntensities),
+  );
+  expect(
+    sCycle.pressed.every((press) => press.prevented === true),
+    'S should prevent the default action when it handles the key',
+    JSON.stringify(sCycle.pressed),
+  );
+  expect(
+    sCycle.steps.every((step) => step.canvasIntensity === step.intensity),
+    'Canvas intensity must follow the snow control',
+    JSON.stringify(sCycle.steps.map((step) => [step.intensity, step.canvasIntensity])),
+  );
+  expect(
+    sCycle.steps[1].label === 'Snow: Heavy' && /Snow intensity: Heavy/.test(sCycle.steps[1].ariaLabel ?? ''),
+    'Snow label and accessible name must update to Heavy',
+    `${sCycle.steps[1].label} | ${sCycle.steps[1].ariaLabel}`,
+  );
+  expect(
+    /Snow intensity: Heavy\./.test(sCycle.steps[1].status ?? '') && /Lighting mode: Day\./.test(sCycle.steps[1].status ?? ''),
+    'Live status should announce the new snow intensity with the lighting mode',
+    sCycle.steps[1].status ?? 'missing',
+  );
+  expect(
+    sCycle.afterGuard.intensity === 'medium' && sCycle.afterInputGuard.intensity === 'medium',
+    'S must ignore Ctrl and text-input targets',
+    JSON.stringify({ afterGuard: sCycle.afterGuard.intensity, afterInputGuard: sCycle.afterInputGuard.intensity }),
+  );
+
+  const mediumFlakes = sCycle.steps[0].flakes;
+  const heavyFlakes = sCycle.steps[1].flakes;
+  const lightFlakes = sCycle.steps[2].flakes;
+  expect(
+    Number.isFinite(mediumFlakes) && mediumFlakes > 0 && heavyFlakes > mediumFlakes && lightFlakes < mediumFlakes,
+    'Snow intensity must change the canvas flake target count',
+    JSON.stringify({ mediumFlakes, heavyFlakes, lightFlakes }),
+  );
+  expect(
+    Math.abs(heavyFlakes / mediumFlakes - 1.7) < 0.03,
+    'Heavy snow should target about 1.7x the medium flake count',
+    `${heavyFlakes} / ${mediumFlakes}`,
+  );
+  expect(
+    Math.abs(lightFlakes / mediumFlakes - 0.55) < 0.03,
+    'Light snow should target about 0.55x the medium flake count',
+    `${lightFlakes} / ${mediumFlakes}`,
+  );
+
+  // --- Snow button click cycle ---
+  const snowClicks = await evaluate(`(() => {
+    const button = document.querySelector('#snow-toggle');
+    const snapshot = () => ({
+      intensity: button?.dataset.intensity ?? null,
+      label: document.querySelector('#snow-toggle-label')?.textContent?.trim() ?? null,
+    });
+    const steps = [snapshot()];
+    for (let index = 0; index < 3; index += 1) {
+      button.click();
+      steps.push(snapshot());
+    }
+    return steps;
+  })()`);
+  expect(
+    JSON.stringify(snowClicks.map((step) => step.intensity)) ===
+      JSON.stringify(['medium', 'heavy', 'light', 'medium']),
+    'Clicking the snow button should cycle Medium -> Heavy -> Light -> Medium',
+    JSON.stringify(snowClicks.map((step) => step.intensity)),
+  );
+  expect(
+    snowClicks.every((step) => step.label === `Snow: ${step.intensity[0].toUpperCase()}${step.intensity.slice(1)}`),
+    'Visible snow label must match the intensity after each click',
+    JSON.stringify(snowClicks.map((step) => step.label)),
+  );
 
   // --- Decorator: select, place, remove, undo, reset ---
   await click('.time-btn[data-mode="day"]');
@@ -530,18 +802,87 @@ async function main() {
   });
   await click('.time-btn[data-mode="day"]');
   await sleep(1000);
-  const mobileLayout = await evaluate(`(() => ({
-    overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
-    viewport: { width: window.innerWidth, height: window.innerHeight },
-    toolbarRight: document.querySelector('#decorator-panel')
-      ? document.querySelector('#decorator-panel').getBoundingClientRect().right
-      : null,
-  }))()`);
+  const mobileLayout = await evaluate(`(() => {
+    const topbar = document.querySelector('#topbar');
+    const snow = document.querySelector('#snow-toggle');
+    const snowRect = snow ? snow.getBoundingClientRect() : null;
+    return {
+      overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      toolbarRight: document.querySelector('#decorator-panel')
+        ? document.querySelector('#decorator-panel').getBoundingClientRect().right
+        : null,
+      topbarOverflow: topbar ? Math.max(0, topbar.scrollWidth - topbar.clientWidth) : null,
+      snowToggle: snowRect
+        ? {
+            left: snowRect.left,
+            right: snowRect.right,
+            top: snowRect.top,
+            bottom: snowRect.bottom,
+            width: snowRect.width,
+            height: snowRect.height,
+            label: document.querySelector('#snow-toggle-label')?.textContent?.trim() ?? null,
+          }
+        : null,
+    };
+  })()`);
   const mobileDay = await screenshot('mobile-day.png');
   expect(mobileLayout.overflowX <= 1, 'Page overflows horizontally at 390×844', `${mobileLayout.overflowX}px`);
+  expect(Boolean(mobileLayout.snowToggle), 'Snow control is missing at 390×844');
+  expect(
+    mobileLayout.snowToggle &&
+      mobileLayout.snowToggle.width > 0 &&
+      mobileLayout.snowToggle.height > 0 &&
+      mobileLayout.snowToggle.left >= 0 &&
+      mobileLayout.snowToggle.right <= mobileLayout.viewport.width + 0.5,
+    'Snow control must stay fully inside the 390×844 viewport',
+    JSON.stringify(mobileLayout.snowToggle),
+  );
+  expect(
+    mobileLayout.topbarOverflow !== null && mobileLayout.topbarOverflow <= 1,
+    'Top bar content overflows at 390×844',
+    `${mobileLayout.topbarOverflow}px`,
+  );
 
   await send('Emulation.clearDeviceMetricsOverride');
   await sleep(300);
+
+  // --- Reduced motion: the intensity factor still applies ---
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  const reducedLoad = waitForEvent('Page.loadEventFired', 20000);
+  await send('Page.reload', { ignoreCache: false });
+  await reducedLoad;
+  await sleep(900);
+  const reducedReady = await waitForReady();
+  expect(reducedReady, 'App did not finish initializing under prefers-reduced-motion');
+  const reducedSnow = await evaluate(`(() => ({
+    matches: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    intensity: document.querySelector('#snow-toggle')?.dataset.intensity ?? null,
+    flakes: Number(document.querySelector('#snow-canvas')?.dataset.flakes ?? NaN),
+  }))()`);
+  const reducedHeavy = await evaluate(`(() => {
+    const button = document.querySelector('#snow-toggle');
+    button.click();
+    return {
+      intensity: button?.dataset.intensity ?? null,
+      flakes: Number(document.querySelector('#snow-canvas')?.dataset.flakes ?? NaN),
+    };
+  })()`);
+  expect(reducedSnow.matches === true, 'Reduced-motion emulation did not take effect');
+  expect(
+    reducedSnow.flakes >= 48 && reducedSnow.flakes < mediumFlakes,
+    'Reduced motion should lower the medium flake count while keeping the minimum 48',
+    JSON.stringify({ reduced: reducedSnow.flakes, normal: mediumFlakes }),
+  );
+  expect(
+    reducedHeavy.intensity === 'heavy' &&
+      reducedHeavy.flakes > reducedSnow.flakes &&
+      Math.abs(reducedHeavy.flakes / reducedSnow.flakes - 1.7) < 0.03,
+    'Heavy snow should still scale the reduced-motion flake count by about 1.7x',
+    JSON.stringify({ medium: reducedSnow.flakes, heavy: reducedHeavy.flakes }),
+  );
 
   const report = {
     ok: failures.length === 0 && consoleErrors.length === 0,
@@ -554,6 +895,9 @@ async function main() {
       hooks,
       houseToggle: { on: houseAfterOn, off: houseAfterOff, sparkles: sparkleState, keyboard: keyboardToggle },
       modes,
+      keyboardShortcuts: { lighting: nCycle, guards: nGuards, snow: sCycle, snowClicks },
+      snowDensity: { mediumFlakes, heavyFlakes, lightFlakes },
+      reducedMotion: { snow: reducedSnow, heavy: reducedHeavy },
       decorator,
       mobileLayout,
     },
