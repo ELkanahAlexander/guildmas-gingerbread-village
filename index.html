@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gingerbread Village</title>
+  <meta name="description" content="A cozy interactive gingerbread village. Light up the houses, change the sky, and decorate the snowy square.">
+  <meta name="theme-color" content="#dfeffa">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff4e8'/%3E%3Cpath d='M10 33 32 12l22 21' fill='none' stroke='%23c9824c' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='16' y='31' width='32' height='23' rx='4' fill='%23d99a63'/%3E%3Crect x='27' y='41' width='10' height='13' rx='2' fill='%23ffd27a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="day">
+
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gb-cookie" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e0a36c"></stop>
+        <stop offset="0.55" stop-color="#ca844e"></stop>
+        <stop offset="1" stop-color="#aa6235"></stop>
+      </linearGradient>
+      <linearGradient id="gb-cookie-dark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c47a43"></stop>
+        <stop offset="1" stop-color="#94502a"></stop>
+      </linearGradient>
+      <linearGradient id="gb-cookie-light" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e7b183"></stop>
+        <stop offset="1" stop-color="#bf7844"></stop>
+      </linearGradient>
+      <linearGradient id="gb-icing" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffdf9"></stop>
+        <stop offset="0.6" stop-color="#f8eddc"></stop>
+        <stop offset="1" stop-color="#ecd7bd"></stop>
+      </linearGradient>
+      <linearGradient id="gb-snow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"></stop>
+        <stop offset="0.7" stop-color="#f2f8fd"></stop>
+        <stop offset="1" stop-color="#dfeefa"></stop>
+      </linearGradient>
+      <linearGradient id="gb-door" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9b5730"></stop>
+        <stop offset="1" stop-color="#6b361c"></stop>
+      </linearGradient>
+      <pattern id="gb-candy" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="13" height="13" fill="#fff5ee"></rect>
+        <rect width="6.5" height="13" fill="#e05460"></rect>
+      </pattern>
+      <pattern id="gb-peppermint" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" fill="#fff6f0"></rect>
+        <path d="M7 0v14M0 7h14" stroke="#e05460" stroke-width="5.5"></path>
+      </pattern>
+
+      <symbol id="gb-pine" viewBox="0 0 100 160">
+        <rect class="pine-trunk" x="45" y="112" width="10" height="46" rx="4"></rect>
+        <path class="pine-bough" d="M50 4 68 38h-9l15 34h-11l20 38H57v20H43v-20H17l20-38H25l15-34h-9Z"></path>
+        <path class="pine-snow" d="M50 2 63 27q-6 6-13 1-7 5-13-1Z"></path>
+        <path class="pine-snow" d="M39 33 62 66q-8 7-15 1-8 6-16-1Z"></path>
+        <path class="pine-snow" d="M28 71 70 106q-10 9-21 2-11 7-22-2Z"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header id="topbar" class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <path d="M6.5 24.5 24 9l17.5 15.5" fill="none" stroke="#f7ead8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <rect x="11" y="22" width="26" height="20" rx="4.5" fill="#c9824c"></rect>
+          <rect x="20" y="31" width="8" height="11" rx="1.8" fill="#ffd27a"></rect>
+          <circle cx="17.5" cy="27.5" r="2" fill="#fff6e5"></circle>
+          <circle cx="30.5" cy="27.5" r="2" fill="#fff6e5"></circle>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="village-title">Gingerbread Village</h1>
+        <p class="village-subtitle">A warm little corner of the North Pole — tap a house to light it up.</p>
+      </div>
+    </div>
+
+    <div id="time-controls" class="time-controls" role="group" aria-label="Time of day">
+      <button class="time-btn" type="button" data-mode="day" aria-pressed="true">
+        <svg class="time-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.1"></circle>
+          <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3 6.8 6.8M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"></path>
+        </svg>
+        <span class="time-btn-label">Day</span>
+      </button>
+      <button class="time-btn" type="button" data-mode="twilight" aria-pressed="false">
+        <svg class="time-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="10" r="4"></circle>
+          <path d="M3 15.2h18M12 2.2v1.9M5.4 5.4l1.4 1.4M18.6 5.4l-1.4 1.4M2.2 10h1.4M20.4 10h1.4"></path>
+        </svg>
+        <span class="time-btn-label">Twilight</span>
+      </button>
+      <button class="time-btn" type="button" data-mode="night" aria-pressed="false">
+        <svg class="time-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20.4 14.6A8.6 8.6 0 1 1 9.4 3.6a6.8 6.8 0 0 0 11 11Z"></path>
+          <path d="M17.4 4.2v3M15.9 5.7h3"></path>
+        </svg>
+        <span class="time-btn-label">Night</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="scene" class="scene">
+    <div class="sky" aria-hidden="true">
+      <div class="sky-layer sky-layer--day"></div>
+      <div class="sky-layer sky-layer--twilight"></div>
+      <div class="sky-layer sky-layer--night"></div>
+
+      <div class="stars">
+        <span class="star" style="--x:5%;--y:14%;--s:3px;--delay:.2s;--dur:4.2s"></span>
+        <span class="star" style="--x:11%;--y:31%;--s:2px;--delay:1.4s;--dur:3.6s"></span>
+        <span class="star" style="--x:17%;--y:9%;--s:2.5px;--delay:.8s;--dur:5.1s"></span>
+        <span class="star" style="--x:23%;--y:23%;--s:2px;--delay:2.2s;--dur:4.6s"></span>
+        <span class="star star--big" style="--x:29%;--y:13%;--s:4px;--delay:.5s;--dur:5.4s"></span>
+        <span class="star" style="--x:34%;--y:37%;--s:2px;--delay:1.9s;--dur:3.9s"></span>
+        <span class="star" style="--x:41%;--y:8%;--s:3px;--delay:2.8s;--dur:4.4s"></span>
+        <span class="star" style="--x:46%;--y:27%;--s:2px;--delay:.9s;--dur:5.2s"></span>
+        <span class="star" style="--x:53%;--y:15%;--s:2.5px;--delay:1.1s;--dur:4.1s"></span>
+        <span class="star" style="--x:59%;--y:33%;--s:2px;--delay:2.5s;--dur:3.7s"></span>
+        <span class="star star--big" style="--x:64%;--y:6%;--s:3.5px;--delay:.3s;--dur:5.6s"></span>
+        <span class="star" style="--x:69%;--y:22%;--s:2px;--delay:1.7s;--dur:4.8s"></span>
+        <span class="star" style="--x:75%;--y:38%;--s:2.5px;--delay:2.1s;--dur:4.3s"></span>
+        <span class="star" style="--x:82%;--y:12%;--s:2px;--delay:.7s;--dur:5.3s"></span>
+        <span class="star" style="--x:88%;--y:29%;--s:3px;--delay:1.3s;--dur:3.8s"></span>
+        <span class="star" style="--x:94%;--y:8%;--s:2px;--delay:2.4s;--dur:4.9s"></span>
+        <span class="star" style="--x:8%;--y:44%;--s:2px;--delay:1s;--dur:5.5s"></span>
+        <span class="star" style="--x:38%;--y:46%;--s:2.5px;--delay:3.1s;--dur:4.5s"></span>
+        <span class="star" style="--x:72%;--y:48%;--s:2px;--delay:.4s;--dur:3.5s"></span>
+        <span class="star" style="--x:97%;--y:35%;--s:2.5px;--delay:1.6s;--dur:4.7s"></span>
+        <span class="star" style="--x:50%;--y:42%;--s:2px;--delay:2.6s;--dur:4s"></span>
+        <span class="star" style="--x:26%;--y:47%;--s:2px;--delay:.6s;--dur:5s"></span>
+      </div>
+
+      <div class="clouds">
+        <span class="cloud cloud--a"></span>
+        <span class="cloud cloud--b"></span>
+        <span class="cloud cloud--c"></span>
+      </div>
+
+      <div class="moon">
+        <span class="moon-crater moon-crater--1"></span>
+        <span class="moon-crater moon-crater--2"></span>
+        <span class="moon-crater moon-crater--3"></span>
+      </div>
+    </div>
+
+    <div class="hills" aria-hidden="true">
+      <div class="hill hill--far-1"></div>
+      <div class="hill hill--far-2"></div>
+      <div class="hill hill--mid-1"></div>
+      <div class="hill hill--mid-2"></div>
+      <div class="treeline">
+        <svg class="pine pine--1" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--2" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--3" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--4" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--5" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--6" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+        <svg class="pine pine--7" viewBox="0 0 100 160"><use href="#gb-pine"></use></svg>
+      </div>
+    </div>
+
+    <div id="village" class="village">
+
+      <!-- House 1 — the classic cottage -->
+      <div class="house house--1" data-house="1" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the first gingerbread house">
+        <div class="house-art">
+          <span class="house-glow" aria-hidden="true"></span>
+          <svg class="house-svg" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+            <ellipse class="house-shadow" cx="130" cy="208" rx="106" ry="11"></ellipse>
+
+            <rect class="cookie-dark" x="176" y="52" width="26" height="52" rx="4"></rect>
+            <path class="snow-art" d="M170 54q8-13 21-8 11-5 18 8v7h-39z"></path>
+            <rect class="icing" x="179" y="72" width="20" height="7" rx="3" opacity=".85"></rect>
+
+            <rect class="cookie" x="58" y="112" width="144" height="92" rx="12"></rect>
+
+            <path class="cookie-dark" d="M28 130 130 36l102 94Z"></path>
+            <path class="icing" d="M45 127 130 52l85 75Z"></path>
+            <path class="snow-art" d="M130 37 157 70q-13 9-27-3-14 12-27 3Z" opacity=".96"></path>
+            <path class="icing" d="M40 126h180v3a10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0Z"></path>
+
+            <g class="gumdrops" aria-hidden="true">
+              <circle cx="53" cy="131" r="5.5" fill="#f08fa6"></circle>
+              <circle cx="78" cy="133" r="5" fill="#8fd7b7"></circle>
+              <circle cx="103" cy="132" r="5.5" fill="#ffd46f"></circle>
+              <circle cx="157" cy="132" r="5.5" fill="#b59bdd"></circle>
+              <circle cx="182" cy="133" r="5" fill="#f08fa6"></circle>
+              <circle cx="207" cy="131" r="5.5" fill="#8fd7b7"></circle>
+            </g>
+
+            <g class="window" transform="translate(70 138)">
+              <rect class="window-frame" width="32" height="40" rx="6"></rect>
+              <rect class="window-pane" x="4" y="4" width="24" height="32" rx="3"></rect>
+              <path class="window-muntin" d="M16 4v32M4 20h24"></path>
+              <g class="window-interior">
+                <rect class="interior-candle" x="8" y="24" width="5" height="9" rx="2"></rect>
+                <path class="interior-flame" d="M10.5 19.5q3.4 4.5 0 7-3.4-2.5 0-7"></path>
+                <path class="interior-mug" d="M19 27h7v5.5h-5.5q-2.5 0-2.5-2.5Z"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 37q18 7 40 0v5h-40z"></path>
+            </g>
+            <g class="window" transform="translate(158 138)">
+              <rect class="window-frame" width="32" height="40" rx="6"></rect>
+              <rect class="window-pane" x="4" y="4" width="24" height="32" rx="3"></rect>
+              <path class="window-muntin" d="M16 4v32M4 20h24"></path>
+              <g class="window-interior">
+                <rect class="interior-candle" x="8" y="24" width="5" height="9" rx="2"></rect>
+                <path class="interior-flame" d="M10.5 19.5q3.4 4.5 0 7-3.4-2.5 0-7"></path>
+                <path class="interior-mug" d="M19 27h7v5.5h-5.5q-2.5 0-2.5-2.5Z"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 37q18 7 40 0v5h-40z"></path>
+            </g>
+
+            <path class="door-fill" d="M106 204v-30a24 24 0 0 1 48 0v30Z"></path>
+            <path class="door-icing" d="M106 172a24 24 0 0 1 48 0"></path>
+            <circle class="wreath" cx="130" cy="181" r="10.5"></circle>
+            <circle class="berry" cx="126" cy="176" r="2"></circle>
+            <circle class="berry" cx="134" cy="178" r="2"></circle>
+            <circle class="berry" cx="130" cy="187" r="2"></circle>
+            <circle class="door-knob" cx="145" cy="192" r="2.2"></circle>
+
+            <g class="candy-cane candy-cane--left" transform="translate(27 147) rotate(9)">
+              <path d="M6 55V16a8 8 0 0 1 16 0v10" fill="none" stroke="url(#gb-candy)" stroke-width="8" stroke-linecap="round"></path>
+            </g>
+            <g class="candy-cane candy-cane--right" transform="translate(211 147) rotate(-9)">
+              <path d="M18 55V16a8 8 0 0 0-16 0v10" fill="none" stroke="url(#gb-candy)" stroke-width="8" stroke-linecap="round"></path>
+            </g>
+
+            <g class="crumbs" aria-hidden="true">
+              <circle class="crumb" cx="72" cy="154" r="1.6"></circle>
+              <circle class="crumb" cx="188" cy="150" r="1.4"></circle>
+              <circle class="crumb" cx="84" cy="194" r="1.7"></circle>
+              <circle class="crumb" cx="178" cy="196" r="1.5"></circle>
+            </g>
+
+            <path class="snow-art base-snow" d="M36 206q22-12 48-7 24-8 46-2 26-8 52 1 22-5 42 8v6H36Z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- House 2 — the tall townhouse -->
+      <div class="house house--2" data-house="2" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the second gingerbread house">
+        <div class="house-art">
+          <span class="house-glow" aria-hidden="true"></span>
+          <svg class="house-svg" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+            <ellipse class="house-shadow" cx="130" cy="208" rx="92" ry="10"></ellipse>
+
+            <rect class="cookie-dark" x="158" y="30" width="22" height="54" rx="4"></rect>
+            <path class="snow-art" d="M152 32q8-12 19-7 10-4 17 7v6h-36z"></path>
+
+            <rect class="cookie" x="76" y="68" width="108" height="136" rx="9"></rect>
+
+            <path class="cookie-dark" d="M56 80 130 20l74 60Z"></path>
+            <path class="icing" d="M72 78 130 38l58 40Z"></path>
+            <path class="snow-art" d="M130 20 152 45q-11 8-22-2-11 10-22 2Z" opacity=".95"></path>
+            <path class="icing" d="M72 78h120v3a10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0Z"></path>
+
+            <rect class="candy-pillar" x="65" y="80" width="9" height="126" rx="4.5"></rect>
+            <rect class="candy-pillar" x="186" y="80" width="9" height="126" rx="4.5"></rect>
+
+            <g class="window" transform="translate(88 96)">
+              <rect class="window-frame" width="28" height="46" rx="5"></rect>
+              <rect class="window-pane" x="4" y="4" width="20" height="38" rx="3"></rect>
+              <path class="window-muntin" d="M14 4v38M4 21h20"></path>
+              <g class="window-interior">
+                <path class="interior-tree" d="M14 30l6 11h-3l3 5H8l3-5H8Z"></path>
+                <circle class="interior-star" cx="14" cy="31" r="1.6"></circle>
+              </g>
+              <path class="snow-art window-snow" d="M-3 43q17 6 35 0v5h-35z"></path>
+            </g>
+            <g class="window" transform="translate(144 96)">
+              <rect class="window-frame" width="28" height="46" rx="5"></rect>
+              <rect class="window-pane" x="4" y="4" width="20" height="38" rx="3"></rect>
+              <path class="window-muntin" d="M14 4v38M4 21h20"></path>
+              <g class="window-interior">
+                <path class="interior-tree" d="M14 30l6 11h-3l3 5H8l3-5H8Z"></path>
+                <circle class="interior-star" cx="14" cy="31" r="1.6"></circle>
+              </g>
+              <path class="snow-art window-snow" d="M-3 43q17 6 35 0v5h-35z"></path>
+            </g>
+
+            <rect class="icing" x="64" y="140" width="132" height="10" rx="5"></rect>
+            <g class="gumdrops" aria-hidden="true">
+              <circle cx="74" cy="145" r="4.5" fill="#ffd46f"></circle>
+              <circle cx="100" cy="146" r="4" fill="#b59bdd"></circle>
+              <circle cx="160" cy="146" r="4" fill="#8fd7b7"></circle>
+              <circle cx="186" cy="145" r="4.5" fill="#f08fa6"></circle>
+            </g>
+
+            <g class="window window--bay" transform="translate(84 156)">
+              <rect class="window-frame" width="54" height="42" rx="6"></rect>
+              <rect class="window-pane" x="4" y="4" width="46" height="34" rx="3"></rect>
+              <path class="window-muntin" d="M19 4v34M35 4v34M4 20h46"></path>
+              <g class="window-interior">
+                <path class="interior-ginger" d="M27 13c-4 0-5 3-5 6 0 4 1 6 1 8h8c0-2 1-4 1-8 0-3-1-6-5-6Zm-6 7-5 4m17-4 5 4M25 27l-2 7m8-7 2 7"></path>
+                <rect class="interior-candle" x="9" y="24" width="4" height="9" rx="2"></rect>
+                <path class="interior-flame" d="M11 21q2.6 3.4 0 5.4-2.6-2 0-5.4"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 39q28 8 62 0v5h-62z"></path>
+            </g>
+
+            <path class="door-fill" d="M148 206v-23a17 17 0 0 1 34 0v23Z"></path>
+            <path class="door-icing" d="M148 183a17 17 0 0 1 34 0"></path>
+            <circle class="door-knob" cx="176" cy="194" r="2.2"></circle>
+            <g class="window window--round" transform="translate(130 118)">
+              <circle class="window-frame" r="13"></circle>
+              <circle class="window-pane" r="9"></circle>
+              <path class="window-muntin" d="M-9 0h18M0-9v18"></path>
+              <path class="snow-art window-snow" d="M-14 8q14 5 28 0l1 5h-30z"></path>
+            </g>
+
+            <g class="candy-cane candy-cane--right" transform="translate(196 152) rotate(-8)">
+              <path d="M18 50V14a8 8 0 0 0-16 0v8" fill="none" stroke="url(#gb-candy)" stroke-width="7.5" stroke-linecap="round"></path>
+            </g>
+
+            <g class="crumbs" aria-hidden="true">
+              <circle class="crumb" cx="90" cy="188" r="1.5"></circle>
+              <circle class="crumb" cx="168" cy="152" r="1.4"></circle>
+              <circle class="crumb" cx="160" cy="200" r="1.6"></circle>
+            </g>
+
+            <path class="snow-art base-snow" d="M48 206q20-11 44-7 30-6 52 0 26-5 48 5 12-3 24 3v9H48Z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- House 3 — the A-frame chalet -->
+      <div class="house house--3" data-house="3" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the third gingerbread house">
+        <div class="house-art">
+          <span class="house-glow" aria-hidden="true"></span>
+          <svg class="house-svg" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+            <ellipse class="house-shadow" cx="130" cy="208" rx="100" ry="10"></ellipse>
+
+            <path class="cookie-dark" d="M20 206 130 26l110 180Z"></path>
+            <path class="icing" d="M42 202 130 50l88 152h-22l-66-114-66 114Z"></path>
+            <path class="snow-art" d="M40 198 130 44l13 16L58 206Z" opacity=".6"></path>
+            <path class="snow-art" d="M220 198 130 44l-13 16 85 146Z" opacity=".6"></path>
+
+            <path class="cookie" d="M66 200 130 80l64 120Z"></path>
+
+            <g class="window window--round window--gable" transform="translate(130 124)">
+              <circle class="window-frame" r="26"></circle>
+              <circle class="window-pane" r="20"></circle>
+              <path class="window-muntin" d="M0-20v40M-20 0h40"></path>
+              <g class="window-interior">
+                <path class="interior-tree" d="M0 2l10 18h-5l5 8H-10l5-8h-5Z"></path>
+                <circle class="interior-star" cx="0" cy="3" r="2.2"></circle>
+              </g>
+              <path class="snow-art window-snow" d="M-26 17q26 8 52 0v6h-52z"></path>
+            </g>
+
+            <g class="window" transform="translate(72 150)">
+              <rect class="window-frame" width="30" height="36" rx="5"></rect>
+              <rect class="window-pane" x="4" y="4" width="22" height="28" rx="3"></rect>
+              <path class="window-muntin" d="M15 4v28M4 18h22"></path>
+              <g class="window-interior">
+                <rect class="interior-candle" x="8" y="20" width="4.5" height="8" rx="2"></rect>
+                <path class="interior-flame" d="M10.2 17q2.8 3.6 0 5.8-2.8-2.2 0-5.8"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 33q19 6 39 0v5h-39z"></path>
+            </g>
+            <g class="window" transform="translate(158 150)">
+              <rect class="window-frame" width="30" height="36" rx="5"></rect>
+              <rect class="window-pane" x="4" y="4" width="22" height="28" rx="3"></rect>
+              <path class="window-muntin" d="M15 4v28M4 18h22"></path>
+              <g class="window-interior">
+                <rect class="interior-candle" x="8" y="20" width="4.5" height="8" rx="2"></rect>
+                <path class="interior-flame" d="M10.2 17q2.8 3.6 0 5.8-2.8-2.2 0-5.8"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 33q19 6 39 0v5h-39z"></path>
+            </g>
+
+            <path class="door-fill" d="M111 204v-20a19 19 0 0 1 38 0v20Z"></path>
+            <path class="door-icing" d="M111 184a19 19 0 0 1 38 0"></path>
+            <circle class="door-knob" cx="142" cy="194" r="2.2"></circle>
+            <rect class="icing" x="104" y="156" width="52" height="6" rx="3"></rect>
+            <circle class="wreath" cx="130" cy="184" r="8"></circle>
+            <circle class="berry" cx="127" cy="180" r="1.6"></circle>
+            <circle class="berry" cx="133" cy="181" r="1.6"></circle>
+
+            <g class="lanterns" aria-hidden="true">
+              <rect class="lantern-post" x="96" y="176" width="4" height="28" rx="2"></rect>
+              <rect class="lantern-post" x="160" y="176" width="4" height="28" rx="2"></rect>
+              <path class="lantern" d="M90 172h16l-3 7H93Z"></path>
+              <path class="lantern" d="M154 172h16l-3 7h-10Z"></path>
+            </g>
+
+            <g class="crumbs" aria-hidden="true">
+              <circle class="crumb" cx="84" cy="192" r="1.5"></circle>
+              <circle class="crumb" cx="176" cy="190" r="1.6"></circle>
+              <circle class="crumb" cx="130" cy="62" r="1.4"></circle>
+            </g>
+
+            <path class="snow-art base-snow" d="M42 204q24-12 50-7 24-6 44 0 30-7 56 4 14-3 26 4v8H42Z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- House 4 — the wide bakeshop -->
+      <div class="house house--4" data-house="4" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the fourth gingerbread house">
+        <div class="house-art">
+          <span class="house-glow" aria-hidden="true"></span>
+          <svg class="house-svg" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+            <ellipse class="house-shadow" cx="130" cy="208" rx="110" ry="11"></ellipse>
+
+            <rect class="cookie-dark" x="54" y="70" width="24" height="58" rx="4"></rect>
+            <path class="snow-art" d="M48 72q8-13 20-8 11-5 18 8v7H48z"></path>
+
+            <g class="smoke" aria-hidden="true">
+              <circle class="smoke-puff smoke-puff--1" cx="66" cy="58" r="6"></circle>
+              <circle class="smoke-puff smoke-puff--2" cx="73" cy="44" r="8"></circle>
+              <circle class="smoke-puff smoke-puff--3" cx="62" cy="30" r="10"></circle>
+            </g>
+
+            <rect class="cookie" x="36" y="126" width="188" height="80" rx="10"></rect>
+
+            <path class="cookie-dark" d="M22 132 130 82l108 50Z"></path>
+            <path class="icing" d="M38 130 130 94l92 36Z"></path>
+            <path class="icing" d="M34 132h192v3a8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0Z"></path>
+
+            <g class="peppermints" aria-hidden="true">
+              <circle class="peppermint-ring" cx="84" cy="120" r="9.5"></circle>
+              <circle class="peppermint-candy" cx="84" cy="120" r="7"></circle>
+              <circle class="peppermint-ring" cx="176" cy="120" r="9.5"></circle>
+              <circle class="peppermint-candy" cx="176" cy="120" r="7"></circle>
+            </g>
+
+            <g class="window window--round" transform="translate(130 112)">
+              <circle class="window-frame" r="13"></circle>
+              <circle class="window-pane" r="9"></circle>
+              <path class="window-muntin" d="M-9 0h18M0-9v18"></path>
+              <path class="snow-art window-snow" d="M-14 8q14 5 28 0l1 5h-30z"></path>
+            </g>
+
+            <g class="window window--shop" transform="translate(54 154)">
+              <rect class="window-frame" width="50" height="44" rx="6"></rect>
+              <rect class="window-pane" x="4" y="4" width="42" height="36" rx="3"></rect>
+              <path class="window-muntin" d="M18 4v36M33 4v36M4 21h42"></path>
+              <g class="window-interior">
+                <rect class="interior-shelf" x="7" y="22" width="36" height="2.5" rx="1"></rect>
+                <circle class="interior-jar" cx="12" cy="18" r="3"></circle>
+                <circle class="interior-jar" cx="25" cy="18" r="3"></circle>
+                <circle class="interior-jar" cx="37" cy="18" r="3"></circle>
+                <path class="interior-ginger" d="M22 27c-3 0-3.5 2-3.5 4 0 3 .6 4 .6 6h5.8c0-2 .6-3 .6-6 0-2-.5-4-3.5-4Zm-4.4 5-3 3m11.4-3 3 3"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 41q26 7 58 0v5h-58z"></path>
+            </g>
+            <g class="window window--shop" transform="translate(156 154)">
+              <rect class="window-frame" width="50" height="44" rx="6"></rect>
+              <rect class="window-pane" x="4" y="4" width="42" height="36" rx="3"></rect>
+              <path class="window-muntin" d="M18 4v36M33 4v36M4 21h42"></path>
+              <g class="window-interior">
+                <rect class="interior-shelf" x="7" y="22" width="36" height="2.5" rx="1"></rect>
+                <circle class="interior-jar" cx="12" cy="18" r="3"></circle>
+                <circle class="interior-jar" cx="25" cy="18" r="3"></circle>
+                <circle class="interior-jar" cx="37" cy="18" r="3"></circle>
+                <path class="interior-ginger" d="M22 27c-3 0-3.5 2-3.5 4 0 3 .6 4 .6 6h5.8c0-2 .6-3 .6-6 0-2-.5-4-3.5-4Zm-4.4 5-3 3m11.4-3 3 3"></path>
+              </g>
+              <path class="snow-art window-snow" d="M-4 41q26 7 58 0v5h-58z"></path>
+            </g>
+
+            <path class="door-fill" d="M112 204v-27a18 18 0 0 1 36 0v27Z"></path>
+            <path class="door-icing" d="M112 178a18 18 0 0 1 36 0"></path>
+            <circle class="door-knob" cx="142" cy="192" r="2.2"></circle>
+
+            <g class="candy-cane candy-cane--doorleft" transform="translate(96 136)">
+              <path d="M8 68V18a9 9 0 0 1 18 0v8" fill="none" stroke="url(#gb-candy)" stroke-width="7" stroke-linecap="round"></path>
+            </g>
+            <g class="candy-cane candy-cane--doorright" transform="translate(146 136)">
+              <path d="M18 68V18a9 9 0 0 0-18 0v8" fill="none" stroke="url(#gb-candy)" stroke-width="7" stroke-linecap="round"></path>
+            </g>
+
+            <path class="icing-line" d="M48 192q8-7 16 0 8 7 16 0"></path>
+            <path class="icing-line" d="M180 192q8-7 16 0 8 7 16 0"></path>
+
+            <g class="crumbs" aria-hidden="true">
+              <circle class="crumb" cx="62" cy="148" r="1.5"></circle>
+              <circle class="crumb" cx="200" cy="148" r="1.5"></circle>
+              <circle class="crumb" cx="56" cy="200" r="1.7"></circle>
+              <circle class="crumb" cx="206" cy="200" r="1.6"></circle>
+            </g>
+
+            <path class="snow-art base-snow" d="M28 204q24-12 54-7 30-7 52 0 30-8 56 3 18-3 38 7v10H28Z"></path>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="ground" class="ground">
+      <div class="drifts" aria-hidden="true">
+        <span class="drift drift--1"></span>
+        <span class="drift drift--2"></span>
+        <span class="drift drift--3"></span>
+        <span class="drift drift--4"></span>
+      </div>
+      <div id="decor-layer" class="decor-layer"></div>
+    </div>
+
+    <canvas id="snow-canvas" class="snow-canvas" width="1440" height="900" aria-hidden="true"></canvas>
+  </main>
+
+  <div id="decorator-mount"></div>
+
+  <script src="effects.js" defer></script>
+  <script src="decorator.js" defer></script>
+</body>
+</html>

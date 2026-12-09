@@ -1,0 +1,155 @@
+{
+  "ok": true,
+  "app": "E:\\Factory\\workspace\\index.html",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "failures": [],
+  "advisories": [],
+  "consoleErrors": [],
+  "checks": {
+    "hooks": {
+      "title": "Gingerbread Village",
+      "heading": "Gingerbread Village",
+      "houseCount": 4,
+      "houseNumbers": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "windowsPerHouse": [
+        2,
+        4,
+        3,
+        3
+      ],
+      "timeButtons": [
+        "day",
+        "twilight",
+        "night"
+      ],
+      "initialMode": "day",
+      "decoratorPanel": true,
+      "decoratorTypes": [
+        "snowman",
+        "tree",
+        "candycane"
+      ],
+      "decoratorCount": "0 items",
+      "snowCanvas": true,
+      "snowCanvasSize": {
+        "width": 1418,
+        "height": 802
+      },
+      "ground": true,
+      "decorLayer": true,
+      "decorMount": true,
+      "stylesheetCount": 1,
+      "overflowX": 0
+    },
+    "houseToggle": {
+      "on": {
+        "lit": true,
+        "pressed": "true"
+      },
+      "off": {
+        "lit": false,
+        "pressed": "false"
+      },
+      "sparkles": {
+        "layer": true,
+        "particles": 30
+      },
+      "keyboard": {
+        "afterEnter": {
+          "lit": true,
+          "pressed": "true"
+        },
+        "afterSecond": {
+          "lit": false,
+          "pressed": "false"
+        }
+      }
+    },
+    "modes": [
+      {
+        "mode": "day",
+        "selectedModes": [
+          "day"
+        ],
+        "sceneBackground": "none",
+        "sceneColor": "rgb(169, 211, 238)",
+        "skyBackground": "none",
+        "skyColor": "rgb(169, 211, 238)",
+        "moonOpacity": "0.2"
+      },
+      {
+        "mode": "twilight",
+        "selectedModes": [
+          "twilight"
+        ],
+        "sceneBackground": "none",
+        "sceneColor": "rgb(109, 77, 134)",
+        "skyBackground": "none",
+        "skyColor": "rgb(109, 77, 134)",
+        "moonOpacity": "0.78"
+      },
+      {
+        "mode": "night",
+        "selectedModes": [
+          "night"
+        ],
+        "sceneBackground": "none",
+        "sceneColor": "rgb(12, 23, 51)",
+        "skyBackground": "none",
+        "skyColor": "rgb(12, 23, 51)",
+        "moonOpacity": "1"
+      }
+    ],
+    "decorator": {
+      "treeSelected": {
+        "pressed": "true"
+      },
+      "firstPlace": {
+        "clicked": true,
+        "clientX": 414.05625,
+        "clientY": 640.39375,
+        "width": 1474.71875,
+        "height": 376.9375
+      },
+      "afterFirst": {
+        "items": 1,
+        "count": "1 item",
+        "firstType": "tree"
+      },
+      "afterSecond": {
+        "items": 2,
+        "types": [
+          "tree",
+          "snowman"
+        ]
+      },
+      "afterRemove": {
+        "items": 1,
+        "count": "1 item"
+      },
+      "afterUndoRemove": 2,
+      "afterReset": {
+        "items": 0,
+        "count": "0 items"
+      }
+    },
+    "mobileLayout": {
+      "overflowX": 0,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "toolbarRight": 382
+    }
+  },
+  "screenshots": {
+    "desktopDay": "E:\\Factory\\workspace\\.workstream\\qa\\desktop-day.png",
+    "desktopNight": "E:\\Factory\\workspace\\.workstream\\qa\\desktop-night.png",
+    "mobileDay": "E:\\Factory\\workspace\\.workstream\\qa\\mobile-day.png"
+  }
+}
